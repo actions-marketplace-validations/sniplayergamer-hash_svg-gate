@@ -1,0 +1,45 @@
+{
+  "name": "svg-gate",
+  "version": "1.0.0",
+  "description": "Zero-dependency Node.js CLI, library, and GitHub Action that statically audits SVG files for XSS, SMIL smuggling, XXE, SSRF, and render bombs with SARIF output.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "bin": {
+    "svg-gate": "./bin/svg-gate.mjs"
+  },
+  "main": "./src/index.mjs",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "files": [
+    "bin/",
+    "src/",
+    "action.yml",
+    "README.md",
+    "LICENSE",
+    "llms.txt"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.test.mjs"
+  },
+  "keywords": [
+    "svg",
+    "security",
+    "xss",
+    "xxe",
+    "ssrf",
+    "sarif",
+    "linter",
+    "ci",
+    "github-action",
+    "zero-dependency"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sniplayergamer-hash/svg-gate.git"
+  },
+  "dependencies": {}
+}

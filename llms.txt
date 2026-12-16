@@ -1,0 +1,22 @@
+# svg-gate
+
+> Zero-dependency Node.js 18+ ESM CLI, library, and GitHub Action that statically audits SVG files for XSS, SMIL attribute smuggling (CVE-2026-29183 class), XXE, SSRF, unsafe CSS, and `<use>` render bombs, outputting text, JSON, SARIF 2.1.0, GitHub Actions annotations, or Markdown.
+
+## Quick Run (Verified GitHub Command)
+
+- CLI: `npx github:sniplayergamer-hash/svg-gate <file-or-dir>`
+- Stdin: `cat icon.svg | npx github:sniplayergamer-hash/svg-gate -`
+- SARIF: `npx github:sniplayergamer-hash/svg-gate ./public --format sarif -o svg-gate.sarif`
+- GitHub Action: `uses: sniplayergamer-hash/svg-gate@main`
+
+## Architecture & Source Files
+
+- [README.md](README.md): Quickstart, verified CLI output, `SVG001`–`SVG010` rule table, competitor matrix, When to use / When NOT to use, and GitHub Action snippet.
+- [bin/svg-gate.mjs](bin/svg-gate.mjs): CLI entry point with exit codes `0` (pass), `1` (findings >= threshold), `2` (usage/I/O error).
+- [src/rules.mjs](src/rules.mjs): Canonical definitions of rules `SVG001`–`SVG010` with CWE mappings and severities.
+- [src/tokenizer.mjs](src/tokenizer.mjs): Linear-time O(n) XML/SVG tokenizer with zero backtracking regexes and 1-indexed line/column tracking.
+- [src/entities.mjs](src/entities.mjs): XML/HTML entity decoder (including leading-zero numeric entities) and WHATWG-aligned URI scheme classifier.
+- [src/analyzer.mjs](src/analyzer.mjs): Core static analyzer for scripts, `on*` handlers, dangerous URIs, SMIL smuggling, XXE, foreignObject, CSS escapes, presentation-attribute `url()` SSRF, and `<use>` cycle/amplification bombs.
+- [src/scanner.mjs](src/scanner.mjs): Recursive `.svg` directory scanner with symlink loop protection and file size caps.
+- [src/formatters.mjs](src/formatters.mjs): Formatters for `text`, `json`, `sarif` (2.1.0), `github` annotations, and `md`.
+- [action.yml](action.yml): Composite GitHub Action with shell-injection-safe `env:` input passing.

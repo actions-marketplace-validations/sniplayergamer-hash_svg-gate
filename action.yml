@@ -1,0 +1,55 @@
+name: 'SVG Gate Security Audit'
+description: 'Zero-dependency static SVG security gate for XSS, SMIL smuggling, XXE, SSRF, and render bombs with SARIF output.'
+author: 'sniplayergamer-hash'
+branding:
+  icon: 'shield'
+  color: 'green'
+inputs:
+  path:
+    description: 'File or directory path containing SVG assets to audit.'
+    required: false
+    default: '.'
+  format:
+    description: 'Output format: text, json, sarif, github, or md.'
+    required: false
+    default: 'github'
+  fail-on:
+    description: 'Minimum severity to fail the check: critical, high, medium, low, or none.'
+    required: false
+    default: 'medium'
+  ignore-rule:
+    description: 'Comma-separated rule IDs to ignore (e.g., SVG008).'
+    required: false
+    default: ''
+  allow-external-links:
+    description: 'Allow external http(s):// links on <a href> elements (true/false).'
+    required: false
+    default: 'false'
+  output:
+    description: 'Optional output file path (e.g., svg-gate.sarif).'
+    required: false
+    default: ''
+runs:
+  using: 'composite'
+  steps:
+    - name: Run svg-gate
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_IGNORE_RULE: ${{ inputs.ignore-rule }}
+        INPUT_ALLOW_EXTERNAL_LINKS: ${{ inputs.allow-external-links }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+      run: |
+        ARGS=("$INPUT_PATH" "--format" "$INPUT_FORMAT" "--fail-on" "$INPUT_FAIL_ON")
+        if [ -n "$INPUT_IGNORE_RULE" ]; then
+          ARGS+=("--ignore-rule" "$INPUT_IGNORE_RULE")
+        fi
+        if [ "$INPUT_ALLOW_EXTERNAL_LINKS" = "true" ]; then
+          ARGS+=("--allow-external-links")
+        fi
+        if [ -n "$INPUT_OUTPUT" ]; then
+          ARGS+=("--output" "$INPUT_OUTPUT")
+        fi
+        node "${{ github.action_path }}/bin/svg-gate.mjs" "${ARGS[@]}"
